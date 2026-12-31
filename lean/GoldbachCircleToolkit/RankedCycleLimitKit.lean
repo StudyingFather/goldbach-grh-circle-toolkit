@@ -601,12 +601,9 @@ def ratios {m : ℕ} (N : ℕ) (j : Fin m → ℕ) (i : Fin m) : ℝ := j i / (r
 def price {m : ℕ} (r N : ℕ) (j : Fin m → ℕ) : ℝ :=
   ((r:ℝ)+1)^m * ((rest N j : ℝ)/N)^r * ∏ i, (rem N j i : ℝ)⁻¹
 
+/-- The mesh weight at j/N for one Beta(1, r + 1) fraction. -/
 def kernel (r N j : ℕ) : ℝ :=
   ((r:ℝ)+1) * (((N-j:ℕ):ℝ) / N)^r * (N:ℝ)⁻¹
-
-theorem kernel_nonneg (r N j : ℕ) : 0 ≤ kernel r N j := by
-  unfold kernel
-  positivity
 
 theorem pow_incr (q : ℕ) {x y : ℝ} (h : 0 ≤ y) (hy : y ≤ x) :
     x^(q+1) - y^(q+1) ≤ ((q:ℝ)+1) * x^q * (x-y) := by
@@ -854,7 +851,7 @@ theorem combined_price {r N : ℕ} {a b : Fin (m+1) → ℝ}
   refine (product_loss he (slice_bound _ (hs 0)) hy).trans ?_
   apply (mul_le_mul_of_nonneg_right hk (le_max_left 0 (y-ε/3))).trans
   rw [sum_mul]
-  refine sum_le_sum fun k hmem => mul_le_mul_of_nonneg_left ?_ (kernel_nonneg r N k)
+  refine sum_le_sum fun k hmem => mul_le_mul_of_nonneg_left ?_ (by unfold kernel; positivity)
   exact max_le (sum_nonneg fun j _ => price_nonneg _ _ j) (hv k hmem)
 
 theorem discrete (r m : ℕ) (a b : Fin m → ℝ)
