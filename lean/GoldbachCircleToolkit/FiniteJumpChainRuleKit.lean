@@ -47,8 +47,6 @@ def bump (i : ℕ) : ContDiffBump (0:ℂ) :=
   ⟨rad i / 2, rad i, half_pos (rad_pos i), half_lt_self (rad_pos i)⟩
 def kernel (i : ℕ) := (bump i).normed volume
 lemma kernel_neg (i : ℕ) (x : ℂ) : kernel i (-x) = kernel i x := (bump i).normed_neg x
-lemma kernel_pos (i : ℕ) (x : ℂ) : 0 ≤ kernel i x := (bump i).nonneg_normed x
-lemma kernel_cont (i : ℕ) : Continuous (kernel i) := (bump i).continuous_normed
 lemma kernel_smooth (i : ℕ) : ContDiff ℝ (WithTop.some (⊤:WithTop ℕ)) (kernel i) :=
   (bump i).contDiff_normed
 lemma kernel_cpt (i : ℕ) : HasCompactSupport (kernel i) := (bump i).hasCompactSupport_normed
@@ -174,8 +172,8 @@ lemma Bdd.moll_le (hp : Bdd p) {C : ℝ} (hC : ∀ z, ‖p z‖ ≤ C) (i : ℕ)
     _ ≤ ∫ w, kernel i (z-w) * C := by
       apply integral_mono (hp.times' (kernel_int i z)).norm ((kernel_int i z).mul_const C)
       intro w
-      simp only [norm_mul, Real.norm_eq_abs, abs_of_nonneg (kernel_pos _ _)]
-      exact mul_le_mul_of_nonneg_left (hC w) (kernel_pos _ _)
+      simp only [norm_mul, Real.norm_eq_abs, abs_of_nonneg (show 0 ≤ kernel i (z-w) from (bump i).nonneg_normed _)]
+      exact mul_le_mul_of_nonneg_left (hC w) (show 0 ≤ kernel i (z-w) from (bump i).nonneg_normed _)
     _ = C := by rw [integral_mul_const, kernel_mass, one_mul]
 
 lemma Bdd.moll_ae (hp : Bdd p) : ∀ᵐ z, Tendsto (fun i => moll i p z) atTop (𝓝 (p z)) :=
@@ -208,12 +206,12 @@ lemma Bdd.der_moll (hp : Bdd p) (i : ℕ) (z v : ℂ) :
 lemma swap_moll {μ : Measure ℂ} [SFinite μ] (hp : Integrable p) (hq : Integrable q μ)
     (i : ℕ) :
     (∫ z, p z * (∫ w, q w * kernel i (z-w) ∂μ)) = ∫ w, q w * moll i p w ∂μ := by
-  obtain ⟨C,hC⟩ := (kernel_cpt i).exists_bound_of_continuous (kernel_cont i)
+  obtain ⟨C,hC⟩ := (kernel_cpt i).exists_bound_of_continuous (show Continuous (kernel i) from (bump i).continuous_normed)
   have hi : Integrable (Function.uncurry (fun z w => p z * (q w * kernel i (z-w))))
       (volume.prod μ) := by
     simp only [← mul_assoc]
     exact (hp.mul_prod hq).mul_bdd
-      ((kernel_cont i).comp (continuous_fst.sub continuous_snd)).aestronglyMeasurable
+      ((show Continuous (kernel i) from (bump i).continuous_normed).comp (continuous_fst.sub continuous_snd)).aestronglyMeasurable
       (Eventually.of_forall fun x => hC (x.1-x.2))
   simp_rw [← integral_const_mul, integral_integral_swap hi, moll_apply, ← integral_const_mul]
   refine integral_congr_ae (Eventually.of_forall fun w => integral_congr_ae (Eventually.of_forall fun z => ?_))
@@ -291,7 +289,7 @@ lemma Simple.tendsto_half (hu : Simple u) (p : ℂ → ℝ) (hn : ‖n‖ = 1) (
       apply integral_mono hi.norm.integrableOn (hh.const_mul _)
       intro w
       dsimp only [f]
-      rw [norm_mul, Real.norm_of_nonneg (kernel_pos _ _), mul_assoc]
+      rw [norm_mul, Real.norm_of_nonneg (show 0 ≤ kernel i (z-w) from (bump i).nonneg_normed _), mul_assoc]
       exact mul_le_mul (kernel_bound i _) (hp w) (norm_nonneg _) (by positivity)
     _ = _ := by rw [integral_const_mul]; dsimp [T]; ring
 
