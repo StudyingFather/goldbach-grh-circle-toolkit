@@ -1,0 +1,22 @@
+{
+  "id": "PolynomialOrderKit",
+  "kind": "lean",
+  "stage": "algebra",
+  "summary": "Determine the eventual additive order of polynomial values at inverse powers in a valued field. Deduce constancy of normalized polynomials from a frequent lower bound on the sum of orders.",
+  "path": "lean/GoldbachCircleToolkit/PolynomialOrderKit.lean",
+  "symbols": [
+    "GoldbachCircleToolkit.PolynomialOrder.unit_polynomials",
+    "GoldbachCircleToolkit.PolynomialOrder.eventual_polynomial_order",
+    "GoldbachCircleToolkit.PolynomialOrder.order_decay",
+    "GoldbachCircleToolkit.PolynomialOrder.order_pow",
+    "GoldbachCircleToolkit.PolynomialOrder.reverse_at_inv_pow"
+  ],
+  "references": [
+    "docs/attribution.d/PolynomialOrderKit.md",
+    "lean/Examples/PolynomialOrderKitDemo.lean"
+  ],
+  "imports": [
+    "Mathlib"
+  ],
+  "import": "GoldbachCircleToolkit.PolynomialOrderKit"
+}
